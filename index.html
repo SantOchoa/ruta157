@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ruta 157</title>
+<meta name="theme-color" content="#f3f1f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0a0d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ruta 157">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<header class="top">
+  <h1 id="title">Hoy</h1>
+  <span id="sync" class="sync" role="status"></span>
+  <button data-nav="ajustes" class="round" aria-label="Ajustes">⚙︎</button>
+</header>
+<main></main>
+<div id="timer" hidden>
+  <span id="timer-label">Descanso</span><span id="timer-time"></span>
+  <button data-stop class="round" aria-label="Cerrar cronómetro">✕</button>
+</div>
+<div id="toast" role="status"></div>
+<nav class="tabs" aria-label="Secciones">
+  <button data-nav="hoy">Hoy</button>
+  <button data-nav="gym">Gym</button>
+  <button data-nav="running">Running</button>
+  <button data-nav="dieta">Dieta</button>
+  <button data-nav="progreso">Progreso</button>
+</nav>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="store.js"></script>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
