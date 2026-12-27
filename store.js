@@ -69,8 +69,18 @@ const Store = (() => {
 
   async function init() {
     const cfg = window.CONFIG || {};
-    if (!cfg.SUPABASE_URL || !cfg.SUPABASE_KEY || !window.supabase) return;
-    client = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_KEY, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true } });
+    // Deja solo https://xxxx.supabase.co aunque se pegue con espacios, "/" o "/rest/v1/"
+    const url = String(cfg.SUPABASE_URL || '').trim(), key = String(cfg.SUPABASE_KEY || '').trim();
+    // Si Google o Supabase devuelven un error, llega en la dirección
+    const back = new URLSearchParams(location.search + '&' + location.hash.slice(1));
+    const returned = back.get('error_description') || back.get('error');
+    if (returned) state.problem = 'La entrada falló: ' + returned;
+    if (!url && !key) return;
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co(\/|$)/i.test(url)) { state.problem = 'En config.js, SUPABASE_URL debe ser como https://xxxx.supabase.co'; emit(); return; }
+    if (!key) { state.problem = 'En config.js falta SUPABASE_KEY (la clave publishable o anon)'; emit(); return; }
+    if (key.startsWith('sb_secret_')) { state.problem = 'Pegaste la clave secreta. Usa la publishable y borra la secreta en Supabase.'; emit(); return; }
+    if (!window.supabase) { state.problem = 'No cargó vendor/supabase.js. Revisa que la carpeta vendor esté en GitHub.'; emit(); return; }
+    client = window.supabase.createClient(new URL(url).origin, key, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true } });
     const start = (session) => {
       const u = session && session.user;
       if (!u) { user = null; state.status = 'local'; emit(); return; }
@@ -96,7 +106,11 @@ const Store = (() => {
     pending: () => Object.keys(db.dirty).length,
     configured: () => !!(window.CONFIG && window.CONFIG.SUPABASE_URL),
     user: () => user,
-    login: () => client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }),
+    login: async () => {
+      if (!client) return state.problem || 'No se pudo conectar. Revisa config.js y recarga la página.';
+      const { error } = await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+      return error ? error.message : '';
+    },
     logout: () => client.auth.signOut(),
     backup: () => JSON.stringify(Object.values(db.rows), null, 1),
     restore(text) {

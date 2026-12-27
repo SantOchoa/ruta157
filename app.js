@@ -192,7 +192,7 @@
     const field = (k, n) => `<label>${n}<input name="${k}" inputmode="decimal" value="${g[k]}" required></label>`;
     return card('', `<h3>Cuenta y sincronización</h3>${!Store.configured() ? '<p>Falta conectar la base de datos. Sigue los pasos del archivo README. Mientras tanto, todo se guarda en este dispositivo.</p>'
         : u ? `<p>Sesión: ${esc(u.email)}</p><button class="primary" data-sync>Sincronizar ahora</button> <button data-logout>Cerrar sesión</button>${Store.state.error ? `<p class="sub">Detalle: ${esc(Store.state.error)}</p>` : ''}`
-        : '<p>Entra para ver tus datos en el teléfono y el computador.</p><button class="primary" data-login>Entrar con Google</button>'}`) +
+        : '<p>Entra para ver tus datos en el teléfono y el computador.</p><button class="primary" data-login>Entrar con Google</button>'}${Store.state.problem ? `<p role="alert"><b>${esc(Store.state.problem)}</b></p>` : ''}`) +
       card('', `<h3>Metas de junio</h3><form id="f-goals"><label>Fecha meta<input type="date" name="fecha" value="${g.fecha}" required></label>
         ${field('peso', 'Peso corporal (kg)')}${field('banca', 'Press de banca (kg)')}${field('rumano', 'Peso muerto rumano (kg)')}${field('laterales', 'Vuelos laterales (kg)')}${field('curl', 'Curl por mancuerna (kg)')}${field('cinco', 'Mejora en 5 km (%)')}${field('caminata', 'Caminata más larga (km)')}
         <button class="primary">Guardar metas</button></form>`) +
@@ -273,7 +273,7 @@
     else if (d.del) { if (confirm('¿Borrar este registro?')) { Store.del(d.del); render(); } }
     else if (d.timer !== undefined) startTimer();
     else if (d.stop !== undefined) stopTimer();
-    else if (d.login !== undefined) Store.login();
+    else if (d.login !== undefined) Store.login().then((m) => m && toast(m)).catch((x) => toast(x.message));
     else if (d.logout !== undefined) Store.logout();
     else if (d.sync !== undefined) Store.sync().then(() => { render(); toast(Store.state.error || 'Listo'); });
     else if (d.export !== undefined) {
