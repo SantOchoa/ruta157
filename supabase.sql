@@ -15,8 +15,8 @@ create index if not exists registros_sync on public.registros (user_id, synced_a
 alter table public.registros enable row level security;
 drop policy if exists "solo yo" on public.registros;
 create policy "solo yo" on public.registros for all to authenticated
-  using (user_id = auth.uid() and (auth.jwt() ->> 'email') = 'TU_CORREO@gmail.com')
-  with check (user_id = auth.uid() and (auth.jwt() ->> 'email') = 'TU_CORREO@gmail.com');
+  using (user_id = auth.uid() and (auth.jwt() ->> 'email') = 'santiagop200611@gmail.com')
+  with check (user_id = auth.uid() and (auth.jwt() ->> 'email') = 'santiagop200611@gmail.com');
 grant select, insert, update, delete on public.registros to authenticated;
 
 -- Un cambio viejo (guardado sin internet) no pisa uno más nuevo
